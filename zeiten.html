@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zeiten">
+<meta name="theme-color" content="#123F4C">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Zeiten erfassen</title>
+<style>
+:root{--pet:#123F4C;--pet2:#1B5668;--or:#E8641B;--bg:#EEF3F5;--card:#fff;--tx:#17313A;--mut:#6A7F87;--line:#D5E0E4;--ok:#1E7B4A;--err:#B3261E}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+header{background:var(--pet);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom:3px solid var(--or);display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1;letter-spacing:.3px}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.15)}
+.pill.off{background:var(--or)}
+main{max-width:640px;margin:0 auto;padding:12px 14px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(18,63,76,.12)}
+label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.4px}
+label:first-child{margin-top:0}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--tx);min-height:48px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--or);outline-offset:0;border-color:var(--or)}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.betrag{font-size:22px;font-weight:700;text-align:right;margin:10px 0 0;color:var(--pet)}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;min-height:50px;padding:0 18px;cursor:pointer}
+.primary{background:var(--or);color:#fff;width:100%;margin-top:12px}
+.ghost{background:#E3ECEF;color:var(--pet)}
+.small{min-height:36px;padding:0 12px;font-size:14px}
+.day{font-size:13px;font-weight:700;color:var(--pet);margin:14px 2px 6px}
+.item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .t{flex:1;min-width:0}.item .t b{display:block}
+.item .s{font-size:13px;color:var(--mut)}
+.item .a{text-align:right;white-space:nowrap;font-weight:600}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;margin-top:3px}
+.b-neu{background:#FFF0E3;color:#B4500F}.b-ges{background:#E4EEF2;color:var(--pet2)}.b-ok{background:#DFF3E7;color:var(--ok)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center}
+.bar .info{flex:1;font-size:13px;color:var(--mut)}
+.bar button{background:var(--pet);color:#fff;min-width:150px}
+.bar button:disabled{background:#9DB1B8}
+.msg{padding:10px 12px;border-radius:10px;font-size:14px;margin-bottom:12px;display:none}
+.msg.err{display:block;background:#FDE8E6;color:var(--err)}
+.msg.ok{display:block;background:#DFF3E7;color:var(--ok)}
+.msg a{color:inherit;font-weight:700}
+.hint{font-size:13px;color:var(--mut);margin:6px 2px}
+.hide{display:none!important}
+.stamm{font-size:13px;color:var(--mut)}
+.stamm b{color:var(--tx)}
+.row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.fileBtn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;font-size:14px;font-weight:600;border-radius:12px;background:#E3ECEF;color:var(--pet);cursor:pointer}
+</style>
+</head>
+<body>
+<header><a href="./" style="color:#fff;text-decoration:none;font-size:15px;margin-right:10px;white-space:nowrap">‹ Start</a><h1 style="flex:1">⏱ Zeiten erfassen</h1><span class="pill" id="net">Daten nur auf diesem Gerät</span></header>
+<main>
+  <div class="msg" id="msg"></div>
+
+  <div class="card">
+    <label for="datum">Datum der Ausführung</label>
+    <input type="date" id="datum">
+
+    <label for="tarif">Was</label>
+    <select id="tarif"></select>
+
+    <div id="titelBox" class="hide">
+      <label for="titel">Bezeichnung</label>
+      <input id="titel" placeholder="z. B. Zustandsbericht erstellen" autocomplete="off">
+    </div>
+
+    <label for="projekt">Projekt</label>
+    <select id="projekt"></select>
+    <div id="freiBox" class="hide">
+      <label for="projektText">Projekt frei eintippen</label>
+      <input id="projektText" placeholder="z. B. 24-118 Schulhaus Muster" autocomplete="off">
+    </div>
+
+    <div id="firmaBox" class="hide">
+      <label for="firma">Auftraggeber (Pflicht ohne Projekt)</label>
+      <select id="firma"></select>
+    </div>
+
+    <div class="row">
+      <div><label for="menge">Menge <span id="einheitLbl"></span></label><input id="menge" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+      <div><label for="preis">Preis CHF</label><input id="preis" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+    </div>
+
+    <label for="detail">Detail (optional)</label>
+    <input id="detail" placeholder="z. B. Strecke Neuenegg – Zürich retour" autocomplete="off">
+
+    <div class="betrag" id="betrag">CHF 0.00</div>
+    <button class="primary" id="add">＋ Eintrag hinzufügen</button>
+    <p class="hint">Datum und Projekt bleiben stehen, damit du mehrere Positionen am selben Projekt schnell nacheinander erfasst.</p>
+  </div>
+
+  <div id="liste"></div>
+
+  <div class="card">
+    <label style="margin-top:0">Stammdaten</label>
+    <div class="stamm" id="stammInfo"></div>
+    <div class="row2">
+      <label class="fileBtn">Stammdaten laden<input type="file" id="stammFile" accept=".json,application/json,text/plain" style="display:none"></label>
+      <button class="ghost small" id="loeschErl">Exportierte Einträge löschen</button>
+      <button class="ghost small" id="nochmal">Alle nochmals exportieren</button>
+    </div>
+    <p class="hint">Die Stammdaten (Tarife, Projekte, Auftraggeber) kommen als Datei aus der Projektakte (Leistungen › «Stammdaten fürs Handy herunterladen»). Sie bleiben nur auf diesem Handy.</p>
+  </div>
+</main>
+
+<div class="bar">
+  <div class="info" id="info"></div>
+  <button id="senden" disabled>Exportieren</button>
+</div>
+
+<script>
+(function () {
+  var KEY = "pm_zeiten_app_v1", DKEY = "pm_zeiten_app_daten_v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var daten = load(DKEY, { tarife: [], projekte: [], firmen: [], stand: "" });
+  var st = load(KEY, { eintraege: [], letzt: {} });
+  
+
+  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v || d; } catch (e) { return d; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function today() { var d = new Date(), p = function (n) { return String(n).padStart(2, "0"); }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
+  function num(v) { var n = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isFinite(n) ? n : 0; }
+  function chf(n) { return n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, "’"); }
+  function dd(iso) { return iso.split("-").reverse().join("."); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function uid() { return "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function msg(t, kind) { var m = $("msg"); m.className = "msg" + (t ? " " + kind : ""); m.innerHTML = t || ""; }
+
+  /* ---------- Auswahllisten ---------- */
+  function fuelleListen() {
+    var tv = $("tarif").value, pv = $("projekt").value, fv = $("firma").value;
+    $("tarif").innerHTML = daten.tarife.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.name) + " (" + esc(t.einheit) + " à " + chf(num(t.preis)) + ")</option>"; }).join("") + '<option value="">Pauschal / frei erfassen</option>';
+    $("projekt").innerHTML = '<option value="">— ohne Projekt —</option>' + daten.projekte.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nummer) + " · " + esc(p.objekt || "(ohne Bezeichnung)") + "</option>"; }).join("") + '<option value="__frei">Projekt frei eintippen …</option>';
+    $("firma").innerHTML = '<option value="">— keiner —</option>' + daten.firmen.map(function (f) { return '<option value="' + esc(f.id) + '">' + esc(f.firma) + "</option>"; }).join("");
+    if (tv !== null && $("tarif").querySelector('option[value="' + tv + '"]')) $("tarif").value = tv;
+    if (pv && $("projekt").querySelector('option[value="' + pv + '"]')) $("projekt").value = pv;
+    if (fv && $("firma").querySelector('option[value="' + fv + '"]')) $("firma").value = fv;
+  }
+  function tarif() { return daten.tarife.filter(function (t) { return t.id === $("tarif").value; })[0] || null; }
+  function maske() {
+    var t = tarif(), pv = $("projekt").value;
+    $("titelBox").classList.toggle("hide", !!t);
+    $("freiBox").classList.toggle("hide", pv !== "__frei");
+    $("firmaBox").classList.toggle("hide", !!pv && pv !== "__frei");
+    $("einheitLbl").textContent = t ? "(" + t.einheit + ")" : "";
+    betrag();
+  }
+  function tarifGewaehlt() {
+    var t = tarif();
+    if (t) { $("preis").value = String(t.preis); }
+    else { $("preis").value = ""; if (!$("menge").value) $("menge").value = "1"; }
+    maske();
+  }
+  function betrag() { $("betrag").textContent = "CHF " + chf(num($("menge").value) * num($("preis").value)); }
+
+  /* ---------- Eintraege ---------- */
+  function add() {
+    var t = tarif(), pv = $("projekt").value;
+    var titel = t ? t.name : $("titel").value.trim();
+    if (!$("datum").value) return msg("Datum fehlt.", "err");
+    if (!titel) return msg("Bezeichnung fehlt.", "err");
+    if (!num($("menge").value) && !num($("preis").value)) return msg("Menge oder Preis fehlt.", "err");
+    if (pv === "__frei" && !$("projektText").value.trim()) return msg("Projekt eintippen oder aus der Liste wählen.", "err");
+    if ((!pv || pv === "__frei") && !$("firma").value) return msg(daten.firmen.length ? "Ohne Projekt aus der Liste bitte den Auftraggeber wählen, sonst lässt sich der Eintrag nicht abrechnen." : "Ohne Projekt aus der Liste braucht es einen Auftraggeber. Lade zuerst die Stammdaten (ganz unten).", "err");
+    msg("");
+    var e = {
+      id: uid(), datum: $("datum").value, tarifId: t ? t.id : "", titel: titel, detail: $("detail").value.trim(),
+      einheit: t ? t.einheit : "pauschal", menge: String($("menge").value.replace(",", ".") || "1"), preis: String($("preis").value.replace(",", ".") || "0"),
+      projektId: pv && pv !== "__frei" ? pv : "", projektText: pv === "__frei" ? $("projektText").value.trim() : "",
+      firmaId: !pv || pv === "__frei" ? $("firma").value : "", status: "neu", erfasst: Date.now()
+    };
+    st.eintraege.push(e);
+    st.letzt = { datum: e.datum, projekt: pv, projektText: $("projektText").value, firma: $("firma").value, tarif: $("tarif").value };
+    save();
+    $("menge").value = t ? "" : "1"; $("detail").value = ""; if (!t) { $("titel").value = ""; $("preis").value = ""; }
+    betrag(); render();
+  }
+  function entf(id) { st.eintraege = st.eintraege.filter(function (e) { return e.id !== id; }); save(); render(); }
+  function bearb(id) {
+    var e = st.eintraege.filter(function (x) { return x.id === id; })[0]; if (!e || e.status !== "neu") return;
+    $("datum").value = e.datum; $("tarif").value = e.tarifId; maske();
+    $("projekt").value = e.projektText ? "__frei" : e.projektId; $("projektText").value = e.projektText; $("firma").value = e.firmaId;
+    $("titel").value = e.titel; $("menge").value = e.menge; $("preis").value = e.preis; $("detail").value = e.detail;
+    maske(); entf(id); window.scrollTo(0, 0);
+  }
+  function projName(e) {
+    if (e.projektText) return e.projektText;
+    var p = daten.projekte.filter(function (x) { return x.id === e.projektId; })[0];
+    if (p) return p.nummer + " · " + (p.objekt || "");
+    var f = daten.firmen.filter(function (x) { return x.id === e.firmaId; })[0];
+    return f ? f.firma : "ohne Projekt";
+  }
+  function render() {
+    var l = st.eintraege.slice().sort(function (a, b) { return b.datum.localeCompare(a.datum) || b.erfasst - a.erfasst; });
+    var html = "", cur = "";
+    l.forEach(function (e) {
+      if (e.datum !== cur) { cur = e.datum; html += '<div class="day">' + dd(cur) + "</div><div class=\"card\" style=\"padding:4px 14px\">"; }
+      var b = e.status === "neu" ? '<span class="badge b-neu">noch nicht exportiert</span>' : '<span class="badge b-ok">exportiert</span>';
+      html += '<div class="item"><div class="t"><b>' + esc(e.titel) + '</b><span class="s">' + esc(projName(e)) + " · " + esc(e.menge) + " " + esc(e.einheit) + (e.detail ? " · " + esc(e.detail) : "") + "</span><br>" + b + "</div>" +
+        '<div class="a">' + chf(num(e.menge) * num(e.preis)) + (e.status === "neu" ? '<br><button class="ghost small" data-e="' + e.id + '">Ändern</button> <button class="ghost small" data-d="' + e.id + '">✕</button>' : "") + "</div></div>";
+      var nxt = l[l.indexOf(e) + 1]; if (!nxt || nxt.datum !== cur) html += "</div>";
+    });
+    $("liste").innerHTML = html || '<p class="hint">Noch keine Einträge.</p>';
+    var neu = st.eintraege.filter(function (e) { return e.status === "neu"; }).length;
+    $("senden").disabled = !neu; $("senden").textContent = neu ? "Exportieren (" + neu + ")" : "Alles exportiert";
+    $("info").textContent = neu ? neu + " Eintrag" + (neu === 1 ? "" : "e") + " noch nicht exportiert" : "";
+  }
+  
+  /* ---------- Export als Datei (Teilen-Menue oder Download) ---------- */
+  function stamp() { var d = new Date(), p = function (n) { return String(n).padStart(2, "0"); }; return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()); }
+  function exportAlle(alle) {
+    var liste = st.eintraege.filter(function (e) { return alle || e.status === "neu"; });
+    if (!liste.length) return msg("Nichts zu exportieren.", "err");
+    var out = liste.map(function (e) { return { id: e.id, datum: e.datum, tarifId: e.tarifId, titel: e.titel, detail: e.detail, einheit: e.einheit, menge: e.menge, preis: e.preis, projektId: e.projektId, projektText: e.projektText, firmaId: e.firmaId }; });
+    var text = JSON.stringify({ typ: "pm-zeiten", version: 1, erstellt: new Date().toISOString(), eintraege: out });
+    var name = "zeiten-" + stamp() + ".json";
+    function fertig() {
+      liste.forEach(function (e) { if (e.status === "neu") { e.status = "exportiert"; e.exportiert = Date.now(); } });
+      save(); render(); msg(out.length + " Einträge exportiert. Jetzt in der Projektakte unter Leistungen importieren.", "ok");
+    }
+    function download() {
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name;
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800); fertig();
+    }
+    var file = null; try { file = new File([text], name, { type: "text/plain" }); } catch (e) {}
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: "Zeiten", text: "Zeiten für die Projektakte" }).then(fertig).catch(function (e) { if (!e || e.name !== "AbortError") download(); });
+    } else download();
+  }
+  function stammInfo() {
+    var n = $("stammInfo");
+    if (!daten.stand) { n.innerHTML = "Noch keine Stammdaten geladen. Ohne sie geht nur «Pauschal / frei erfassen» ohne Projekt und ohne Auftraggeber."; return; }
+    n.innerHTML = "Stand <b>" + esc(dd(String(daten.stand).slice(0, 10))) + "</b> · " + daten.tarife.length + " Tarife, " + daten.projekte.length + " Projekte, " + daten.firmen.length + " Auftraggeber";
+  }
+  function ladeStamm(f) {
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var d = JSON.parse(r.result);
+        if (!d || d.typ !== "pm-stammdaten" || !Array.isArray(d.tarife) || !Array.isArray(d.projekte) || !Array.isArray(d.firmen)) throw 0;
+        daten = { tarife: d.tarife, projekte: d.projekte, firmen: d.firmen, stand: d.stand || new Date().toISOString() };
+        try { localStorage.setItem("pm_stamm_raw", r.result); } catch (e) {}
+        try { localStorage.setItem(DKEY, JSON.stringify(daten)); } catch (e) {}
+        fuelleListen(); tarifGewaehlt(); render(); stammInfo(); msg("Stammdaten geladen.", "ok");
+      } catch (e) { msg("Das ist keine Stammdaten-Datei aus der Projektakte.", "err"); }
+    };
+    r.readAsText(f);
+  }
+
+  /* ---------- Start ---------- */
+  (function () { var g = Date.now() - 60 * 864e5, n = st.eintraege.length; st.eintraege = st.eintraege.filter(function (e) { return !(e.status === "exportiert" && e.exportiert < g); }); if (n !== st.eintraege.length) save(); })();
+  $("datum").value = (st.letzt && st.letzt.datum) || today();
+  fuelleListen();
+  if (st.letzt) { if (st.letzt.tarif != null) $("tarif").value = st.letzt.tarif; if (st.letzt.projekt) $("projekt").value = st.letzt.projekt; $("projektText").value = st.letzt.projektText || ""; if (st.letzt.firma) $("firma").value = st.letzt.firma; }
+  tarifGewaehlt();
+  render(); stammInfo();
+  $("tarif").onchange = tarifGewaehlt;
+  $("projekt").onchange = maske;
+  $("menge").oninput = betrag; $("preis").oninput = betrag;
+  $("add").onclick = add;
+  $("senden").onclick = function () { exportAlle(false); };
+  $("nochmal").onclick = function () { exportAlle(true); };
+  $("loeschErl").onclick = function () {
+    var n = st.eintraege.filter(function (e) { return e.status === "exportiert"; }).length;
+    if (!n) return msg("Keine exportierten Einträge vorhanden.", "err");
+    if (!confirm(n + " exportierte Einträge löschen? Das geht nur, wenn du sie in der Projektakte schon importiert hast.")) return;
+    st.eintraege = st.eintraege.filter(function (e) { return e.status !== "exportiert"; }); save(); render();
+  };
+  $("stammFile").onchange = function (ev) { ladeStamm(ev.target.files[0]); ev.target.value = ""; };
+  $("liste").onclick = function (ev) { var d = ev.target.getAttribute("data-d"), e = ev.target.getAttribute("data-e"); if (d) entf(d); if (e) bearb(e); };
+  if ("serviceWorker" in navigator && window.isSecureContext) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
+  if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
+})();
+</script>
+</body>
+</html>

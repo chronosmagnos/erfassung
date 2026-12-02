@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123F4C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Checkliste Feuerwehrlift</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--pet:#123F4C;--or:#E8641B;--bg:#EEF3F5;--line:#D5E0E4;--tx:#17313A;--mut:#5C737B;--ok:#1B7F4B;--no:#C62828;--soft:#E3ECEF}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:var(--pet);color:#fff;border-bottom:3px solid var(--or);padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+header h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.4px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header a,header button{color:#fff;background:rgba(255,255,255,.16);border:0;border-radius:10px;padding:9px 12px;font-size:14px;text-decoration:none;min-height:40px;cursor:pointer}
+.pill{font-size:12px;opacity:.85;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 8px;color:var(--pet)}
+label{display:block;font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.3px;margin:12px 0 4px}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--tx);min-height:46px}
+textarea{min-height:70px;resize:vertical}
+button{font:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 16px;border-radius:12px;border:0;background:var(--pet);color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+.btn.or{background:var(--or)}
+.btn.gh{background:var(--soft);color:var(--pet)}
+.btn.sm{min-height:38px;font-size:14px;padding:0 12px}
+.btn[disabled]{opacity:.45}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:calc(59px + env(safe-area-inset-top));z-index:15}
+.tabs button{flex:0 0 auto;border:0;background:var(--soft);color:var(--pet);border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;min-height:40px}
+.tabs button.on{background:var(--pet);color:#fff}
+.item{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer}
+.item b{color:var(--pet)}
+.badge{display:inline-block;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--mut);margin-left:6px}
+.badge.ok{background:#DDF1E6;color:var(--ok)}.badge.or{background:#FFF0E3;color:#B4500F}
+.bar{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ok)}
+.grp{margin-bottom:10px}
+.grp>button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;background:var(--pet);color:#fff;border:0;border-radius:12px;padding:13px 14px;font-weight:700;font-size:15px;min-height:48px}
+.grp>button span.n{margin-left:auto;font-weight:500;font-size:13px;opacity:.85}
+.pos{background:#fff;border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:12px;margin-top:8px}
+.pos.ja{border-left-color:var(--ok)}.pos.nein{border-left-color:var(--no)}
+.pos .t{font-size:15px}.pos .t b{color:var(--pet);margin-right:6px}
+.jn{display:flex;gap:8px;margin-top:10px}
+.jn button{flex:1;min-height:48px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:16px;font-weight:700;color:var(--mut)}
+.jn button.ja.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.jn button.nein.on{background:var(--no);border-color:var(--no);color:#fff}
+.ms{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ms div{flex:1 1 90px}.ms label{margin-top:0}
+.fotoBtn{position:relative;overflow:hidden}.fotoBtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.ph img{width:100%;height:150px;object-fit:cover;border-radius:10px;display:block;background:var(--soft)}
+.sig canvas{width:100%;height:120px;border:1px dashed #9FB1B8;border-radius:10px;background:#fafcfd;touch-action:none;display:block}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;z-index:25}
+.bottom .info{flex:1;min-width:0;font-size:13px;color:var(--mut)}
+.msg{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;background:var(--pet);color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.msg.err{background:var(--no)}
+.warn{background:#FFF0E3;border:1px solid #F3C9A5;color:#7a3a0a;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <a href="./" id="back" title="Zur Startseite">‹ Start</a>
+  <h1 id="titel">Checkliste Feuerwehrlift</h1>
+  <span class="pill" id="saved"></span>
+</header>
+<div id="tabs" class="tabs hide"></div>
+<main id="app"></main>
+<div id="bottom" class="bottom hide"></div>
+<div id="msg" class="msg hide"></div>
+
+<script src="jspdf.umd.min.js"></script>
+<script src="jspdf.plugin.autotable.min.js"></script>
+<script>
+(function () {
+"use strict";
+/* ============ Helfer ============ */
+var $ = function (s, r) { return (r || document).querySelector(s); };
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function pad(n) { return String(n).padStart(2, "0"); }
+function heute() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function dd(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? m[3] + "." + m[2] + "." + m[1] : (iso || ""); }
+function msg(t, err) { var m = $("#msg"); m.textContent = t; m.className = "msg" + (err ? " err" : ""); clearTimeout(msg.t); msg.t = setTimeout(function () { m.className = "msg hide"; }, err ? 7000 : 3500); }
+function ascii(s) { return String(s || "").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/Ä/g, "Ae").replace(/Ö/g, "Oe").replace(/Ü/g, "Ue").replace(/é|è|ê/g, "e").replace(/ß/g, "ss").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^_+|_+$/g, ""); }
+
+/* ============ Speicher: IndexedDB (jede Erfassung ein eigener Eintrag) ============ */
+var DB = null;
+function dbOpen() {
+  return new Promise(function (res, rej) {
+    if (!window.indexedDB) return rej(new Error("IndexedDB nicht verfügbar"));
+    var r = indexedDB.open("pm_feld", 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore("erf", { keyPath: "id" }); };
+    r.onsuccess = function () { res(r.result); };
+    r.onerror = function () { rej(r.error); };
+  });
+}
+function tx(mode, fn) {
+  return new Promise(function (res, rej) {
+    var t = DB.transaction("erf", mode), s = t.objectStore("erf"), q = fn(s);
+    t.oncomplete = function () { res(q && q.result); };
+    t.onerror = function () { rej(t.error); };
+    t.onabort = function () { rej(t.error); };
+  });
+}
+function dbAll() { return tx("readonly", function (s) { return s.getAll(); }); }
+function dbPut(rec) { return tx("readwrite", function (s) { return s.put(rec); }); }
+function dbDel(id) { return tx("readwrite", function (s) { return s["delete"](id); }); }
+
+/* ============ Stammdaten (aus der Projektakte) ============ */
+var STAMM = null;
+function ladeStammSpeicher() { try { STAMM = JSON.parse(localStorage.getItem("pm_stamm_raw") || "null"); } catch (e) { STAMM = null; } }
+function vorlage() { return STAMM && STAMM.vorlagen && STAMM.vorlagen.fwlift; }
+
+/* ============ Zustand ============ */
+var S = { rec: null, tab: "kopf", list: [], open: { 0: true } };
+var saveT = null, savedAt = 0;
+function touch() {
+  if (!S.rec) return;
+  S.rec.geaendert = Date.now();
+  $("#saved").textContent = "speichert …";
+  clearTimeout(saveT);
+  saveT = setTimeout(flush, 350);
+}
+function flush() {
+  clearTimeout(saveT); saveT = null;
+  if (!S.rec) return Promise.resolve();
+  return dbPut(S.rec).then(function () { $("#saved").textContent = "gespeichert"; }).catch(function (e) { $("#saved").textContent = ""; msg("Speichern fehlgeschlagen: " + (e && e.message || e), true); });
+}
+document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden" && saveT) flush(); });
+window.addEventListener("pagehide", function () { if (saveT) flush(); });
+
+/* ============ Logik ============ */
+function allePos(V) { var l = []; V.gruppen.forEach(function (g, gi) { g.positionen.forEach(function (p) { l.push({ p: p, g: gi }); }); }); return l; }
+function posD(r, nr) { return (r.p[nr] = r.p[nr] || { w: "", b: "", m: {}, t: "" }); }
+function relevant(p, r) { return !p.frei || (r.p[p.nr] && r.p[p.nr].t && r.p[p.nr].t.trim()); }
+function fortschritt(r) {
+  var tot = 0, ant = 0;
+  allePos(r.v).forEach(function (x) { if (!relevant(x.p, r)) return; tot++; if (r.p[x.p.nr] && r.p[x.p.nr].w) ant++; });
+  return { tot: tot, ant: ant };
+}
+function maengel(r) { return allePos(r.v).filter(function (x) { var d = r.p[x.p.nr]; return d && d.w === "nein"; }); }
+function ohneBem(r) { return maengel(r).filter(function (x) { return !(r.p[x.p.nr].b || "").trim(); }); }
+function fotoNr(r, f) { return r.f.indexOf(f) + 1; }
+function posText(x, r) { return x.p.frei ? ((r.p[x.p.nr] && r.p[x.p.nr].t) || "") : x.p.text; }
+
+function neueErfassung(projId, zweck) {
+  var V = vorlage(), pr = null, i;
+  (STAMM.projekte || []).forEach(function (p) { if (p.id === projId) pr = p; });
+  var ab = STAMM.absender || {};
+  var k = {};
+  V.kopf.forEach(function (f) { k[f.key] = ""; });
+  k.datum = heute();
+  k.ersteller = ab.bearbeiter || "";
+  k.verfasser = [ab.firma, ab.ort, ab.tel, ab.mail].filter(Boolean).join(", ");
+  if (pr) {
+    k.nummer = pr.nummer || "";
+    k.objekt = [pr.objekt, pr.adresse].filter(Boolean).join(", ");
+    k.kanton = pr.kanton || "";
+    k.bauherr = pr.kunde ? [pr.kunde.firma, pr.kunde.adresse].filter(Boolean).join(", ") : "";
+  }
+  var s = {}; V.unterschriften.forEach(function (n) { s[n] = { name: "", bild: "", datum: "" }; });
+  return { id: uid(), typ: "fwlift", v: JSON.parse(JSON.stringify(V)), zweck: zweck, projektId: projId || "", k: k, p: {}, f: [], s: s, status: "offen", erstellt: Date.now(), geaendert: Date.now() };
+}
+
+/* Foto verkleinern (spart Speicher und haelt das PDF klein) */
+function verkleinern(file) {
+  function zeichne(src, w, h) {
+    var max = 1400, sc = Math.min(1, max / Math.max(w, h)), c = document.createElement("canvas");
+    c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+    c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.72);
+  }
+  if (window.createImageBitmap) {
+    return createImageBitmap(file, { imageOrientation: "from-image" }).then(function (b) { var u = zeichne(b, b.width, b.height); if (b.close) b.close(); return u; }, viaImg);
+  }
+  return viaImg();
+  function viaImg() {
+    return new Promise(function (res, rej) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () { try { res(zeichne(im, im.naturalWidth, im.naturalHeight)); } catch (e) { rej(e); } URL.revokeObjectURL(u); };
+      im.onerror = function () { URL.revokeObjectURL(u); rej(new Error("Bild nicht lesbar")); };
+      im.src = u;
+    });
+  }
+}
+function addFotos(files, pos) {
+  var arr = Array.prototype.slice.call(files || []), chain = Promise.resolve(), n = 0;
+  msg("Foto wird verarbeitet …");
+  arr.forEach(function (f) {
+    chain = chain.then(function () { return verkleinern(f); }).then(function (u) { S.rec.f.push({ id: uid(), pos: pos || "", text: "", datum: heute(), img: u }); n++; }).catch(function (e) { msg("Foto nicht übernommen: " + e.message, true); });
+  });
+  return chain.then(function () { if (n) { touch(); render(true); msg(n + (n === 1 ? " Foto hinzugefügt." : " Fotos hinzugefügt.")); } });
+}
+
+/* ============ Darstellung ============ */
+function render(keepScroll) {
+  var y = window.scrollY;
+  if (!S.rec) { renderListe(); } else { renderEdit(); }
+  if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
+}
+
+function renderListe() {
+  $("#tabs").className = "tabs hide"; $("#bottom").className = "bottom";
+  $("#titel").textContent = "Checkliste Feuerwehrlift";
+  $("#back").style.display = "";
+  var V = vorlage(), h = "";
+  if (!V) {
+    h += '<div class="card"><h2>Stammdaten fehlen</h2><p>Für diese Checkliste braucht die App die Datei <b>stammdaten-handy.json</b> aus der Projektakte (Leistungen › «Stammdaten fürs Handy herunterladen»). Sie enthält Projekte und die Prüfpunkte.</p><p><a class="btn" href="./">Zur Startseite, Stammdaten laden</a></p></div>';
+    $("#app").innerHTML = h; $("#bottom").className = "bottom hide"; return;
+  }
+  if (!S.list.length) h += '<div class="card"><h2>Noch keine Erfassung</h2><p class="muted">Tippe unten auf «Neue Erfassung». Jede Erfassung bleibt für sich gespeichert, du kannst beliebig viele Gebäude nacheinander oder parallel bearbeiten.</p></div>';
+  S.list.slice().sort(function (a, b) { return b.geaendert - a.geaendert; }).forEach(function (r) {
+    var f = fortschritt(r), pct = f.tot ? Math.round(f.ant * 100 / f.tot) : 0;
+    h += '<div class="item" data-a="open" data-id="' + r.id + '">'
+      + '<div><b>' + esc(r.k.nummer || "ohne Projekt") + '</b> ' + esc(r.k.objekt || "(ohne Objekt)") + '</div>'
+      + '<div class="muted">' + esc(r.zweck) + ' · ' + esc(dd(r.k.datum)) + ' <span class="badge ' + (r.status === "abgeschlossen" ? "ok" : "or") + '">' + (r.status === "abgeschlossen" ? "exportiert" : "in Arbeit") + '</span></div>'
+      + '<div class="muted">' + f.ant + ' von ' + f.tot + ' beantwortet · ' + r.f.length + ' Fotos</div>'
+      + '<div class="bar"><i style="width:' + pct + '%"></i></div>'
+      + '<div class="row" style="margin-top:10px"><button class="btn gh sm" data-a="kopie" data-id="' + r.id + '">Weitere Anlage (Kopfdaten kopieren)</button><button class="btn gh sm" data-a="del" data-id="' + r.id + '">Löschen</button></div>'
+      + '</div>';
+  });
+  h += '<div class="row"><label class="btn gh sm fotoBtn" style="margin:0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--pet)">Datendatei öffnen<input type="file" accept=".json,application/json,text/plain" data-a="import"></label></div>';
+  $("#app").innerHTML = h;
+  $("#bottom").innerHTML = '<div class="info">' + S.list.length + (S.list.length === 1 ? " Erfassung" : " Erfassungen") + ' auf diesem Gerät</div><button class="btn or" data-a="neu">+ Neue Erfassung</button>';
+}
+
+function dlgNeu() {
+  var V = vorlage(), o = '<option value="">ohne Projekt (frei)</option>';
+  (STAMM.projekte || []).forEach(function (p) { o += '<option value="' + esc(p.id) + '">' + esc((p.nummer || "") + " " + (p.objekt || p.adresse || "")) + '</option>'; });
+  var z = ""; V.zwecke.forEach(function (x) { z += '<option>' + esc(x) + '</option>'; });
+  $("#app").innerHTML = '<div class="card"><h2>Neue Erfassung</h2><label>Projekt</label><select id="nP">' + o + '</select><label>Zweck</label><select id="nZ">' + z + '</select><div class="row" style="margin-top:16px"><button class="btn" data-a="neuOk">Starten</button><button class="btn gh" data-a="liste">Abbrechen</button></div></div>';
+  $("#bottom").className = "bottom hide"; $("#tabs").className = "tabs hide";
+}
+
+function renderEdit() {
+  var r = S.rec, V = r.v;
+  $("#back").style.display = "none";
+  $("#titel").textContent = (r.k.nummer ? r.k.nummer + " " : "") + (r.k.objekt || "Checkliste");
+  var tabs = [["kopf", "Kopf"], ["liste", "Checkliste"], ["fotos", "Fotos (" + r.f.length + ")"], ["ende", "Abschluss"]];
+  $("#tabs").className = "tabs";
+  $("#tabs").innerHTML = '<button data-a="home" style="background:#fff;border:1px solid var(--line)">‹ Liste</button>' + tabs.map(function (t) { return '<button data-a="tab" data-t="' + t[0] + '" class="' + (S.tab === t[0] ? "on" : "") + '">' + t[1] + '</button>'; }).join("");
+  var f = fortschritt(r);
+  var h = S.tab === "kopf" ? tKopf(r) : S.tab === "liste" ? tListe(r) : S.tab === "fotos" ? tFotos(r) : tEnde(r);
+  $("#app").innerHTML = h;
+  $("#bottom").className = "bottom";
+  $("#bottom").innerHTML = '<div class="info"><b>' + f.ant + ' von ' + f.tot + '</b> beantwortet · ' + r.f.length + ' Fotos</div>' + (S.tab === "ende" ? "" : '<button class="btn" data-a="weiter">Weiter ›</button>');
+  if (S.tab === "ende") sigInit();
+}
+
+function tKopf(r) {
+  var h = '<div class="card"><h2>Zweck</h2><select data-f="z">' + r.v.zwecke.map(function (z) { return '<option' + (z === r.zweck ? " selected" : "") + '>' + esc(z) + '</option>'; }).join("") + '</select></div><div class="card"><h2>Projektdaten</h2>';
+  r.v.kopf.forEach(function (f) {
+    var v = r.k[f.key] || "";
+    h += '<label>' + esc(f.label) + '</label>';
+    if (f.typ === "datum") h += '<input type="date" data-f="k|' + f.key + '" value="' + esc(v) + '">';
+    else if (f.typ === "jn") h += '<select data-f="k|' + f.key + '"><option value=""></option><option' + (v === "Ja" ? " selected" : "") + '>Ja</option><option' + (v === "Nein" ? " selected" : "") + '>Nein</option></select><input type="text" style="margin-top:6px" placeholder="Bemerkung" data-f="k|' + f.key + '_b" value="' + esc(r.k[f.key + "_b"] || "") + '">';
+    else if (f.typ === "mehr") h += '<textarea data-f="k|' + f.key + '" placeholder="Name, Adresse, Tel., E-Mail">' + esc(v) + '</textarea>';
+    else h += '<input type="text" data-f="k|' + f.key + '" value="' + esc(v) + '"' + (f.hint && f.hint !== f.label ? ' placeholder="' + esc(f.hint) + '"' : "") + '>';
+  });
+  return h + '</div>';
+}
+
+function tListe(r) {
+  var V = r.v, h = '';
+  var o = ohneBem(r);
+  V.gruppen.forEach(function (g, gi) {
+    var tot = 0, ant = 0;
+    g.positionen.forEach(function (p) { if (!relevant(p, r)) return; tot++; if (r.p[p.nr] && r.p[p.nr].w) ant++; });
+    var open = !!S.open[gi];
+    h += '<div class="grp"><button data-a="grp" data-g="' + gi + '"><span>' + (open ? "▾" : "▸") + '</span>' + esc(g.titel) + '<span class="n">' + ant + '/' + tot + '</span></button>';
+    if (open) g.positionen.forEach(function (p) { h += posKarte(r, p); });
+    h += '</div>';
+  });
+  return h;
+}
+function posKarte(r, p) {
+  var d = r.p[p.nr] || { w: "", b: "", m: {}, t: "" }, nF = r.f.filter(function (f) { return f.pos === p.nr; }).length;
+  var h = '<div class="pos ' + (d.w || "") + '">';
+  if (p.frei) h += '<div class="t"><b>' + esc(p.nr) + '</b></div><input type="text" placeholder="Zusätzliche Massnahme beschreiben" data-f="p|' + p.nr + '|t" value="' + esc(d.t || "") + '">';
+  else h += '<div class="t"><b>' + esc(p.nr) + '</b>' + esc(p.text) + '</div>';
+  h += '<div class="jn"><button class="ja' + (d.w === "ja" ? " on" : "") + '" data-a="jn" data-p="' + p.nr + '" data-v="ja">Ja</button><button class="nein' + (d.w === "nein" ? " on" : "") + '" data-a="jn" data-p="' + p.nr + '" data-v="nein">Nein</button></div>';
+  if (p.masse) { h += '<div class="ms">'; p.masse.forEach(function (m) { h += '<div><label>' + esc(m.label) + ' (' + esc(m.einheit) + ')</label><input type="text" inputmode="decimal" data-f="p|' + p.nr + '|m|' + m.key + '" value="' + esc((d.m || {})[m.key] || "") + '"></div>'; }); h += '</div>'; }
+  h += '<label>Bemerkung' + (d.w === "nein" ? ' (Pflicht bei Nein)' : '') + '</label><textarea data-f="p|' + p.nr + '|b" style="min-height:' + (d.w === "nein" || d.b ? 70 : 46) + 'px"' + (d.w === "nein" && !(d.b || "").trim() ? ' placeholder="Begründung eintragen" ' : "") + '>' + esc(d.b || "") + '</textarea>';
+  h += '<div class="row" style="margin-top:8px"><label class="btn gh sm fotoBtn" style="margin:0;text-transform:none;letter-spacing:0;font-size:14px;color:var(--pet)">📷 Foto' + (nF ? ' (' + nF + ')' : '') + '<input type="file" accept="image/*" multiple data-a="foto" data-p="' + p.nr + '"></label></div></div>';
+  return h;
+}
+
+function tFotos(r) {
+  var opt = '<option value="">kein Bezug</option>' + allePos(r.v).filter(function (x) { return relevant(x.p, r); }).map(function (x) { return '<option value="' + x.p.nr + '">Pos. ' + x.p.nr + '</option>'; }).join("");
+  var h = '<div class="card"><label class="btn fotoBtn" style="margin:0;text-transform:none;letter-spacing:0;font-size:15px">📷 Foto hinzufügen<input type="file" accept="image/*" multiple data-a="foto" data-p=""></label><p class="muted" style="margin:8px 0 0">Fotos mit Bezug zu einer Position machst du direkt in der Checkliste.</p></div><div class="grid">';
+  r.f.forEach(function (f) {
+    var o = opt.replace('value="' + f.pos + '"', 'value="' + f.pos + '" selected');
+    h += '<div class="card ph"><img src="' + f.img + '" alt=""><div class="muted" style="margin-top:6px">Foto ' + fotoNr(r, f) + ' · ' + esc(dd(f.datum)) + '</div><label>Bezug</label><select data-f="f|' + f.id + '|pos">' + o + '</select><label>Beschreibung</label><input type="text" data-f="f|' + f.id + '|text" value="' + esc(f.text) + '"><div style="margin-top:10px"><button class="btn gh sm" data-a="fdel" data-id="' + f.id + '">Löschen</button></div></div>';
+  });
+  return h + '</div>';
+}
+
+function tEnde(r) {
+  var f = fortschritt(r), m = maengel(r), o = ohneBem(r), h = '';
+  h += '<div class="card"><h2>Stand</h2><div>' + f.ant + ' von ' + f.tot + ' Positionen beantwortet</div>';
+  if (f.ant < f.tot) h += '<div class="warn" style="margin-top:8px">' + (f.tot - f.ant) + ' Positionen sind noch offen. Sie erscheinen im PDF ohne Kreuz.</div>';
+  if (o.length) h += '<div class="warn" style="margin-top:8px">Bei ' + o.length + ' Positionen mit «Nein» fehlt die Bemerkung: ' + o.map(function (x) { return x.p.nr; }).join(", ") + '</div>';
+  h += '<div class="muted" style="margin-top:6px">' + m.length + ' Positionen mit «Nein»' + '</div></div>';
+  h += '<div class="card"><h2>Unterschriften (optional)</h2><p class="muted" style="margin-top:0">Mit dem Finger im Feld unterschreiben. Leer lassen, wenn nicht vor Ort unterschrieben wird.</p>';
+  r.v.unterschriften.forEach(function (n, i) {
+    var s = r.s[n] || { name: "", bild: "" };
+    h += '<div class="sig"><label>' + esc(n) + '</label><input type="text" placeholder="Name" data-f="s|' + esc(n) + '|name" value="' + esc(s.name) + '"><canvas data-sig="' + esc(n) + '" width="640" height="160" style="margin-top:6px"></canvas><button class="btn gh sm" style="margin-top:6px" data-a="sigclr" data-n="' + esc(n) + '">Löschen</button></div>';
+  });
+  h += '</div><div class="card"><h2>Abschliessen</h2><p class="muted" style="margin-top:0">Erzeugt ein PDF und eine Datendatei. Beide schickst du dir selbst (Mail, Drive, Teilen). Das PDF legst du in der Projektakte bei den Dokumenten ab, Rubrik «Aufnahme / Checklisten».</p><div class="row"><button class="btn or" data-a="export">PDF erstellen und teilen</button><button class="btn gh" data-a="expjson">Nur Datendatei</button></div></div>';
+  return h;
+}
+
+/* Unterschrift-Felder */
+function sigInit() {
+  document.querySelectorAll("canvas[data-sig]").forEach(function (cv) {
+    var n = cv.getAttribute("data-sig"), ctx = cv.getContext("2d"), s = S.rec.s[n], down = false, last = null;
+    ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.strokeStyle = "#123F4C";
+    if (s && s.bild) { var im = new Image(); im.onload = function () { ctx.drawImage(im, 0, 0, cv.width, cv.height); }; im.src = s.bild; }
+    function pt(e) { var b = cv.getBoundingClientRect(); return { x: (e.clientX - b.left) * cv.width / b.width, y: (e.clientY - b.top) * cv.height / b.height }; }
+    cv.addEventListener("pointerdown", function (e) { down = true; last = pt(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
+    cv.addEventListener("pointermove", function (e) { if (!down) return; var p = pt(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; e.preventDefault(); });
+    function ende() { if (!down) return; down = false; S.rec.s[n].bild = cv.toDataURL("image/png"); S.rec.s[n].datum = heute(); touch(); }
+    cv.addEventListener("pointerup", ende); cv.addEventListener("pointercancel", ende);
+  });
+}
+
+/* ============ PDF ============ */
+function san(s) {
+  return String(s == null ? "" : s).replace(/→/g, "->").replace(/[☐□]/g, "").replace(/📷/g, "").replace(/[✓✔]/g, "x").replace(/≥/g, ">=").replace(/≤/g, "<=")
+    .replace(/[^\u0009\u000A\u000D -~ -ÿ–—‘’“”•…€]/g, "?");
+}
+function dateiname(r, ext) { return "FW-Lift_" + (ascii(r.k.nummer) || "ohne-Projekt") + "_" + ascii(r.zweck) + "_" + (r.k.datum || heute()) + ext; }
+function mkPdf(r) {
+  var J = window.jspdf, doc = new J.jsPDF({ unit: "mm", format: "a4" }), V = r.v, W = 210, H = 297, M = 15;
+  var PET = [18, 63, 76], OR = [232, 100, 27], SOFT = [238, 243, 245];
+  doc.setProperties({ title: "Checkliste Feuerwehraufzug " + (r.k.nummer || ""), author: "ElevaProject GmbH" });
+  doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(PET[0], PET[1], PET[2]); doc.text("ELEVAPROJECT GMBH", M, 15);
+  doc.setDrawColor(OR[0], OR[1], OR[2]); doc.setLineWidth(0.8); doc.line(M, 18, W - M, 18);
+  doc.setFontSize(21); doc.text("BRANDSCHUTZ-CHECKLISTE", M, 31);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(13); doc.text(san("Feuerwehraufzug – " + r.zweck), M, 39);
+  doc.setFontSize(9); doc.setTextColor(90, 90, 90); doc.text(san("Grundlage: " + V.grundlage), M, 45);
+  var body = V.kopf.map(function (f) {
+    var v = r.k[f.key] || "";
+    if (f.typ === "datum") v = dd(v);
+    if (f.typ === "jn") v = [v, r.k[f.key + "_b"]].filter(Boolean).join(" – ");
+    return [san(f.label), san(v)];
+  });
+  body.push(["Zweck", san(r.zweck)], ["Version", "Vorlage " + san(V.version)]);
+  doc.autoTable({ startY: 50, body: body, theme: "grid", styles: { fontSize: 9.5, cellPadding: 2.2, lineColor: [213, 224, 228], textColor: [23, 49, 58] }, columnStyles: { 0: { cellWidth: 55, fontStyle: "bold", fillColor: SOFT, textColor: PET } }, margin: { left: M, right: M } });
+  var y = doc.lastAutoTable.finalY + 8;
+  var mg = maengel(r);
+  if (mg.length) {
+    if (y > 235) { doc.addPage(); y = 20; }
+    doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(198, 40, 40); doc.text(san("Abweichungen / Mängel (" + mg.length + ")"), M, y);
+    doc.autoTable({ startY: y + 3, head: [["Pos.", "Massnahme", "Begründung / Bemerkung"]], body: mg.map(function (x) { return [x.p.nr, san(posText(x, r)), san(r.p[x.p.nr].b || "")]; }), theme: "grid", headStyles: { fillColor: [198, 40, 40], textColor: 255 }, styles: { fontSize: 8.5, cellPadding: 1.8, lineColor: [213, 224, 228] }, columnStyles: { 0: { cellWidth: 12 }, 1: { cellWidth: 85 } }, margin: { left: M, right: M } });
+  }
+  /* Checkliste */
+  doc.addPage();
+  doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(PET[0], PET[1], PET[2]); doc.text("1. Brandschutz-Checkliste Feuerwehraufzug", M, 20);
+  var rows = [], flags = [];
+  V.gruppen.forEach(function (g) {
+    var any = g.positionen.some(function (p) { return relevant(p, r); });
+    if (!any) return;
+    rows.push([{ content: san(g.titel), colSpan: 5, styles: { fillColor: PET, textColor: 255, fontStyle: "bold" } }]); flags.push(0);
+    g.positionen.forEach(function (p) {
+      if (!relevant(p, r)) return;
+      var d = r.p[p.nr] || { w: "", b: "", m: {} }, bem = [];
+      if (p.masse) { var ms = p.masse.map(function (m) { var v = (d.m || {})[m.key]; return v ? m.label + " " + v + " " + m.einheit : ""; }).filter(Boolean).join(" / "); if (ms) bem.push(ms); }
+      if (d.b) bem.push(d.b);
+      var fn = r.f.filter(function (f) { return f.pos === p.nr; }).map(function (f) { return fotoNr(r, f); });
+      if (fn.length) bem.push("Foto " + fn.join(", "));
+      rows.push([p.nr, san(posText({ p: p }, r)), d.w === "ja" ? "X" : "", d.w === "nein" ? "X" : "", san(bem.join("\n"))]); flags.push(d.w === "nein" ? 1 : 0);
+    });
+  });
+  doc.autoTable({ startY: 25, head: [["Pos.", "Massnahme / Anforderung", "Ja", "Nein", "Bemerkungen / Masse / Fotos"]], body: rows, theme: "grid", headStyles: { fillColor: SOFT, textColor: PET, fontStyle: "bold" }, styles: { fontSize: 8.5, cellPadding: 1.8, lineColor: [213, 224, 228], valign: "top", textColor: [23, 49, 58] }, columnStyles: { 0: { cellWidth: 11 }, 2: { cellWidth: 10, halign: "center", fontStyle: "bold" }, 3: { cellWidth: 12, halign: "center", fontStyle: "bold" }, 4: { cellWidth: 48 } }, margin: { left: M, right: M, top: 18 },
+    didParseCell: function (d) { if (d.section === "body" && flags[d.row.index] === 1 && d.cell.colSpan === 1) d.cell.styles.fillColor = [253, 232, 229]; } });
+  /* Fotodokumentation */
+  if (r.f.length) {
+    doc.addPage();
+    doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(PET[0], PET[1], PET[2]); doc.text("2. Fotodokumentation", M, 20);
+    var cw = 87, ch = 62, gx = 6, x0 = M, y0 = 27, step = 78, i, col, row, xx, yy;
+    r.f.forEach(function (f, idx) {
+      var pos = idx % 6; if (idx && pos === 0) { doc.addPage(); doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(PET[0], PET[1], PET[2]); doc.text("2. Fotodokumentation (Fortsetzung)", M, 20); }
+      col = pos % 2; row = Math.floor(pos / 2); xx = x0 + col * (cw + gx); yy = y0 + row * step;
+      try {
+        var pr = doc.getImageProperties(f.img), sc = Math.min(cw / pr.width, ch / pr.height), w = pr.width * sc, h = pr.height * sc;
+        doc.addImage(f.img, "JPEG", xx, yy, w, h, undefined, "FAST");
+      } catch (e) { doc.setFontSize(8); doc.text("Bild nicht lesbar", xx, yy + 6); }
+      doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor(PET[0], PET[1], PET[2]);
+      doc.text(san("Foto " + (idx + 1) + (f.pos ? " · Pos. " + f.pos : "") + " · " + dd(f.datum)), xx, yy + ch + 4.5);
+      doc.setFont("helvetica", "normal"); doc.setTextColor(60, 60, 60);
+      var tl = doc.splitTextToSize(san(f.text || ""), cw); doc.text(tl.slice(0, 2), xx, yy + ch + 8.8);
+    });
+  }
+  /* Unterschriften */
+  var sg = V.unterschriften.map(function (n) { var s = r.s[n] || {}; return [san(n), san([s.name, s.datum ? dd(s.datum) : ""].filter(Boolean).join(", ")), ""]; });
+  doc.addPage();
+  doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(PET[0], PET[1], PET[2]); doc.text("3. Freigabe und Unterschriften", M, 20);
+  doc.autoTable({ startY: 25, head: [["Funktion", "Name / Datum", "Unterschrift"]], body: sg, theme: "grid", headStyles: { fillColor: SOFT, textColor: PET }, styles: { fontSize: 9.5, minCellHeight: 22, valign: "middle", lineColor: [213, 224, 228] }, columnStyles: { 0: { cellWidth: 55 }, 2: { cellWidth: 60 } }, margin: { left: M, right: M },
+    didDrawCell: function (d) { if (d.section === "body" && d.column.index === 2) { var s = r.s[V.unterschriften[d.row.index]]; if (s && s.bild) { try { doc.addImage(s.bild, "PNG", d.cell.x + 2, d.cell.y + 2, d.cell.width - 4, d.cell.height - 4); } catch (e) {} } } } });
+  /* Fusszeile */
+  var n = doc.getNumberOfPages(), p;
+  for (p = 1; p <= n; p++) {
+    doc.setPage(p); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(120, 120, 120);
+    doc.text(san("ElevaProject GmbH · " + [r.k.nummer, r.k.objekt].filter(Boolean).join(" · ")), M, H - 8, { maxWidth: 150 });
+    doc.text("Seite " + p + " von " + n, W - M, H - 8, { align: "right" });
+  }
+  return doc.output("blob");
+}
+
+function teile(files, titel) {
+  var arr = files.map(function (f) { return new File([f.blob], f.name, { type: f.type }); });
+  if (navigator.canShare && navigator.canShare({ files: arr })) {
+    return navigator.share({ files: arr, title: titel, text: titel }).then(function () { return true; }, function (e) { if (e && e.name === "AbortError") return false; return download(arr); });
+  }
+  return Promise.resolve(download(arr));
+}
+function download(arr) {
+  arr.forEach(function (f, i) {
+    setTimeout(function () {
+      var a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    }, i * 600);
+  });
+  return true;
+}
+function jsonBlob(r) { return new Blob([JSON.stringify({ typ: "pm-checkliste", version: 1, erfassung: r })], { type: "application/json" }); }
+
+function exportieren(nurJson) {
+  var r = S.rec;
+  var o = ohneBem(r);
+  if (!nurJson && o.length && !confirm("Bei " + o.length + " Positionen mit «Nein» fehlt die Bemerkung (Pos. " + o.map(function (x) { return x.p.nr; }).join(", ") + ").\nTrotzdem abschliessen?")) return;
+  msg(nurJson ? "Datei wird erstellt …" : "PDF wird erstellt …");
+  flush().then(function () {
+    setTimeout(function () {
+      try {
+        var files = [];
+        if (!nurJson) files.push({ blob: mkPdf(r), name: dateiname(r, ".pdf"), type: "application/pdf" });
+        files.push({ blob: jsonBlob(r), name: dateiname(r, ".fwlift.json"), type: nurJson ? "application/json" : "text/plain" });
+        teile(files, "Checkliste Feuerwehrlift " + (r.k.nummer || "")).then(function (ok) {
+          if (ok !== false) { if (!nurJson) { r.status = "abgeschlossen"; touch(); } msg(nurJson ? "Datendatei erstellt." : "PDF und Datendatei erstellt. Beide in der Projektakte ablegen."); }
+        });
+      } catch (e) { msg("Erstellen fehlgeschlagen: " + (e && e.message || e), true); }
+    }, 60);
+  });
+}
+
+/* ============ Aktionen ============ */
+function laden() { return dbAll().then(function (l) { S.list = l || []; }); }
+function oeffne(id) { var r = S.list.filter(function (x) { return x.id === id; })[0]; if (!r) return; S.rec = r; S.tab = "kopf"; S.open = { 0: true }; render(); }
+function zurListe() { return flush().then(laden).then(function () { S.rec = null; render(); }); }
+
+document.addEventListener("click", function (e) {
+  var t = e.target.closest("[data-a]"); if (!t) return;
+  var a = t.getAttribute("data-a");
+  if (t.tagName === "INPUT") return;
+  if (a === "open") { if (e.target.closest("button")) return; return oeffne(t.getAttribute("data-id")); }
+  if (a === "neu") return dlgNeu();
+  if (a === "liste") return render();
+  if (a === "neuOk") { var r = neueErfassung($("#nP").value, $("#nZ").value); dbPut(r).then(function () { S.list.push(r); S.rec = r; S.tab = "kopf"; S.open = { 0: true }; render(); }); return; }
+  if (a === "kopie") { e.stopPropagation(); var q = S.list.filter(function (x) { return x.id === t.getAttribute("data-id"); })[0]; if (!q) return; var c = neueErfassung(q.projektId, q.zweck); c.v = q.v; Object.keys(q.k).forEach(function (k) { c.k[k] = q.k[k]; }); c.k.datum = heute(); dbPut(c).then(function () { S.list.push(c); S.rec = c; S.tab = "kopf"; S.open = { 0: true }; render(); msg("Kopfdaten kopiert. Bitte Objekt/Anlage prüfen."); }); return; }
+  if (a === "del") { e.stopPropagation(); var id = t.getAttribute("data-id"); if (confirm("Diese Erfassung samt Fotos endgültig löschen?\nNur machen, wenn du sie exportiert oder nicht mehr brauchst.")) dbDel(id).then(laden).then(function () { render(); }); return; }
+  if (a === "home") return zurListe();
+  if (a === "tab") { S.tab = t.getAttribute("data-t"); return render(); }
+  if (a === "weiter") { var order = ["kopf", "liste", "fotos", "ende"], i = order.indexOf(S.tab); S.tab = order[Math.min(i + 1, 3)]; return render(); }
+  if (a === "grp") { var g = t.getAttribute("data-g"); S.open[g] = !S.open[g]; return render(true); }
+  if (a === "jn") { var d = posD(S.rec, t.getAttribute("data-p")), v = t.getAttribute("data-v"); d.w = d.w === v ? "" : v; touch(); return render(true); }
+  if (a === "fdel") { if (confirm("Foto löschen?")) { var fid = t.getAttribute("data-id"); S.rec.f = S.rec.f.filter(function (f) { return f.id !== fid; }); touch(); render(true); } return; }
+  if (a === "sigclr") { var n = t.getAttribute("data-n"); S.rec.s[n].bild = ""; S.rec.s[n].datum = ""; touch(); render(true); return; }
+  if (a === "export") return exportieren(false);
+  if (a === "expjson") return exportieren(true);
+});
+document.addEventListener("input", function (e) {
+  var f = e.target.getAttribute && e.target.getAttribute("data-f"); if (!f || !S.rec) return;
+  setF(f, e.target.value, false);
+});
+document.addEventListener("change", function (e) {
+  var t = e.target;
+  if (t.type === "file") {
+    var a = t.getAttribute("data-a");
+    if (a === "foto") { var p = t.getAttribute("data-p"); addFotos(t.files, p).then(function () { t.value = ""; }); }
+    if (a === "import") { var fl = t.files[0]; t.value = ""; if (fl) importieren(fl); }
+    return;
+  }
+  var f = t.getAttribute && t.getAttribute("data-f"); if (!f || !S.rec) return;
+  setF(f, t.value, true);
+});
+function setF(path, val, redraw) {
+  var r = S.rec, p = path.split("|");
+  if (path === "z") { r.zweck = val; }
+  else if (p[0] === "k") { r.k[p[1]] = val; if (p[1] === "nummer" || p[1] === "objekt") $("#titel").textContent = (r.k.nummer ? r.k.nummer + " " : "") + (r.k.objekt || "Checkliste"); }
+  else if (p[0] === "p") { var d = posD(r, p[1]); if (p[2] === "m") d.m[p[3]] = val; else d[p[2]] = val; }
+  else if (p[0] === "f") { var fo = r.f.filter(function (x) { return x.id === p[1]; })[0]; if (fo) fo[p[2]] = val; }
+  else if (p[0] === "s") { r.s[p[1]].name = val; }
+  touch();
+}
+function importieren(file) {
+  var rd = new FileReader();
+  rd.onload = function () {
+    try {
+      var j = JSON.parse(rd.result), r = j && j.erfassung;
+      if (!j || j.typ !== "pm-checkliste" || !r || !r.v || !r.k) throw new Error("x");
+      var ex = S.list.filter(function (x) { return x.id === r.id; })[0];
+      if (ex && !confirm("Diese Erfassung ist schon auf dem Gerät.\nOK = überschreiben, Abbrechen = als Kopie importieren.")) r.id = uid();
+      r.geaendert = Date.now();
+      dbPut(r).then(laden).then(function () { render(); msg("Erfassung geöffnet."); });
+    } catch (err) { msg("Das ist keine Datendatei aus dieser App.", true); }
+  };
+  rd.readAsText(file);
+}
+
+/* ============ Start ============ */
+ladeStammSpeicher();
+dbOpen().then(function (d) { DB = d; return laden(); }).then(function () { render(); }).catch(function (e) { $("#app").innerHTML = '<div class="card"><h2>Speicher nicht verfügbar</h2><p>Der Browser erlaubt hier keinen lokalen Speicher (privates Fenster?). Öffne die App in einem normalen Fenster. ' + esc(e && e.message || "") + '</p></div>'; });
+if ("serviceWorker" in navigator && window.isSecureContext) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
+if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
+})();
+</script>
+</body>
+</html>
