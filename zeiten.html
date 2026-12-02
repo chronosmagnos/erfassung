@@ -223,18 +223,47 @@ button{font:inherit;font-weight:600;border:0;border-radius:12px;min-height:50px;
     var out = liste.map(function (e) { return { id: e.id, datum: e.datum, tarifId: e.tarifId, titel: e.titel, detail: e.detail, einheit: e.einheit, menge: e.menge, preis: e.preis, projektId: e.projektId, projektText: e.projektText, firmaId: e.firmaId }; });
     var text = JSON.stringify({ typ: "pm-zeiten", version: 1, erstellt: new Date().toISOString(), eintraege: out });
     var name = "zeiten-" + stamp() + ".json";
+    var done = false;
     function fertig() {
+      if (done) return; done = true;
       liste.forEach(function (e) { if (e.status === "neu") { e.status = "exportiert"; e.exportiert = Date.now(); } });
-      save(); render(); msg(out.length + " Einträge exportiert. Jetzt in der Projektakte unter Leistungen importieren.", "ok");
+      save(); render();
     }
+    function zu() { var o = $("expDlg"); if (o) o.remove(); }
     function download() {
-      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name;
-      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800); fertig();
+      try {
+        var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name;
+        document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        fertig(); info("Datei «" + name + "» wurde heruntergeladen (Ordner «Downloads»). Falls du sie nirgends findest: «Text kopieren» nehmen.", "ok");
+      } catch (e) { info("Download nicht möglich: " + (e && e.message || e), "err"); }
     }
-    var file = null; try { file = new File([text], name, { type: "text/plain" }); } catch (e) {}
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: "Zeiten", text: "Zeiten für die Projektakte" }).then(fertig).catch(function (e) { if (!e || e.name !== "AbortError") download(); });
-    } else download();
+    function teilen() {
+      var file = null; try { file = new File([text], name, { type: "text/plain" }); } catch (e) {}
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: "Zeiten", text: "Zeiten für die Projektakte" }).then(function () { fertig(); info("Gesendet. In der Projektakte unter Leistungen importieren.", "ok"); })
+          .catch(function (e) { if (e && e.name === "AbortError") return; info("Teilen hat nicht geklappt (" + (e && e.name || "Fehler") + "). Nimm «Datei herunterladen» oder «Text kopieren».", "err"); });
+      } else info("Dieses Gerät kann Dateien nicht direkt teilen. Nimm «Datei herunterladen» oder «Text kopieren».", "err");
+    }
+    function kopieren() {
+      var ta = $("expTxt"); ta.focus(); ta.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      if (!ok && navigator.clipboard) { navigator.clipboard.writeText(text).then(function () { fertig(); info("Text kopiert. In eine Mail oder Nachricht an dich einfügen und am PC als .json-Datei speichern.", "ok"); }, function () { info("Kopieren blockiert. Text im Feld markieren und von Hand kopieren.", "err"); }); return; }
+      if (ok) { fertig(); info("Text kopiert. In eine Mail oder Nachricht an dich einfügen und am PC als .json-Datei speichern.", "ok"); } else info("Kopieren blockiert. Text im Feld markieren und von Hand kopieren.", "err");
+    }
+    function info(t, k) { var m = $("expMsg"); if (m) { m.className = "msg " + k; m.textContent = t; } }
+    zu();
+    var o = document.createElement("div"); o.id = "expDlg";
+    o.style.cssText = "position:fixed;inset:0;background:rgba(10,30,38,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center";
+    o.innerHTML = '<div style="background:#fff;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto">'
+      + '<h2 style="margin:0 0 4px;font-size:18px">' + out.length + (out.length === 1 ? " Eintrag" : " Einträge") + ' exportieren</h2>'
+      + '<p class="hint" style="margin:0 0 10px">Eine Möglichkeit wählen. Die Einträge gelten erst als exportiert, wenn eine davon geklappt hat.</p>'
+      + '<div class="msg" id="expMsg"></div>'
+      + '<div style="display:grid;gap:8px"><button class="primary" id="expTeil">Senden / Teilen …</button><button class="ghost" id="expDl">Datei herunterladen</button><button class="ghost" id="expCp">Text kopieren</button></div>'
+      + '<textarea id="expTxt" readonly rows="3" style="width:100%;margin-top:10px;font-size:11px"></textarea>'
+      + '<button class="ghost" id="expZu" style="margin-top:8px;width:100%">Schliessen</button></div>';
+    document.body.appendChild(o);
+    $("expTxt").value = text;
+    $("expTeil").onclick = teilen; $("expDl").onclick = download; $("expCp").onclick = kopieren; $("expZu").onclick = zu;
   }
   function stammInfo() {
     var n = $("stammInfo");

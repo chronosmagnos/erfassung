@@ -1,5 +1,5 @@
 /* Offline-Speicher der Zeiten-App. Version erhoehen, wenn sich die App aendert. */
-var V = "zeiten-app-v3";
+var V = "zeiten-app-v4";
 var DATEIEN = ["./", "./index.html", "./zeiten.html", "./fwlift.html", "./jspdf.umd.min.js", "./jspdf.plugin.autotable.min.js", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", function (e) { e.waitUntil(caches.open(V).then(function (c) { return c.addAll(DATEIEN); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener("activate", function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x.indexOf("zeiten-app-") === 0 && x !== V; }).map(function (x) { return caches.delete(x); })); }).then(function () { return self.clients.claim(); })); });
